@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindPulse — Student Mental Health Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style1.css" />
+</head>
+<body>
+  <!-- Decorative soft ambient backdrop -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="MindPulse Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 24.5C14 24.5 4.5 18.8 4.5 11.2C4.5 7.4 7.4 4.5 11 4.5C12.7 4.5 13.5 5.3 14 6.1C14.5 5.3 15.3 4.5 17 4.5C20.6 4.5 23.5 7.4 23.5 11.2C23.5 18.8 14 24.5 14 24.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M8.2 14H11.1L12.7 10.6L15.1 17.2L16.7 14H19.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">MindPulse</span>
+          <span class="brand-sub">Wellness Analytics</span>
+        </span>
+      </a>
+
+      <div class="topbar-actions">
+        <button type="button" class="api-pill" id="apiStatusBtn" title="Click to check or configure API endpoint">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Checking API…</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible API Config Drawer -->
+    <div class="api-config-wrap hidden" id="apiConfigWrap">
+      <div class="container">
+        <div class="api-config-bar">
+          <label for="apiUrlInput">Backend URL</label>
+          <input
+            type="url"
+            id="apiUrlInput"
+            value="http://127.0.0.1:8000"
+            placeholder="http://127.0.0.1:8000"
+            spellcheck="false"
+          />
+          <button type="button" class="btn-mini" id="apiSaveBtn">Connect</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container main-shell">
+    <!-- Hero Intro -->
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">ML-Powered Student Wellbeing</span>
+        <h1>Understand how daily habits shape your mental health score.</h1>
+        <p>
+          Enter your study routine, sleep, stress, and social media usage to receive an instant
+          prediction powered by a trained Random Forest model.
+        </p>
+      </div>
+
+      <div class="presets-bar" aria-label="Quick sample profiles">
+        <span class="presets-label">Try a preset:</span>
+        <button type="button" class="preset-chip" data-preset="balanced">
+          <span class="chip-dot chip-dot--good"></span> Balanced Student
+        </button>
+        <button type="button" class="preset-chip" data-preset="scroller">
+          <span class="chip-dot chip-dot--warn"></span> Heavy Scroller
+        </button>
+        <button type="button" class="preset-chip" data-preset="exam">
+          <span class="chip-dot chip-dot--risk"></span> Exam Week
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <section class="workspace">
+      <!-- Left: Input Form -->
+      <form id="predictionForm" class="panel form-panel" novalidate>
+        <!-- Section 1: Student Profile -->
+        <fieldset class="form-section">
+          <legend class="section-head">
+            <span class="section-step">01</span>
+            <span>
+              <strong>Student Profile</strong>
+              <small>Basic demographic &amp; academic context</small>
+            </span>
+          </legend>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="age">Age <span class="unit">yrs</span></label>
+              <input
+                type="number"
+                id="age"
+                name="Age"
+                min="10"
+                max="100"
+                step="1"
+                value="21"
+                required
+              />
+              <span class="field-hint">Between 10 and 100</span>
+            </div>
+
+            <div class="field">
+              <label for="country">Country</label>
+              <input
+                type="text"
+                id="country"
+                name="Country"
+                list="countryOptions"
+                value="India"
+                placeholder="e.g. India, USA, UK"
+                autocomplete="country-name"
+                required
+              />
+              <datalist id="countryOptions">
+                <option value="India"></option>
+                <option value="USA"></option>
+                <option value="Canada"></option>
+                <option value="Australia"></option>
+                <option value="UK"></option>
+                <option value="Germany"></option>
+                <option value="Mexico"></option>
+                <option value="Turkey"></option>
+                <option value="France"></option>
+                <option value="Other"></option>
+              </datalist>
+              <span class="field-hint">Other countries are grouped automatically</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <span class="field-label">Gender</span>
+              <div class="segmented" role="radiogroup" aria-label="Gender">
+                <label class="seg-option">
+                  <input type="radio" name="Gender" value="Male" checked />
+                  <span>Male</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="Gender" value="Female" />
+                  <span>Female</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Academic Level</span>
+              <div class="segmented segmented-3" role="radiogroup" aria-label="Academic Level">
+                <label class="seg-option">
+                  <input type="radio" name="Academic_Level" value="High School" />
+                  <span>High School</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="Academic_Level" value="Undergraduate" checked />
+                  <span>Undergrad</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="Academic_Level" value="Graduate" />
+                  <span>Graduate</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Section 2: Social Media Habits -->
+        <fieldset class="form-section">
+          <legend class="section-head">
+            <span class="section-step">02</span>
+            <span>
+              <strong>Social Media Habits</strong>
+              <small>Platform preference &amp; daily screen intensity</small>
+            </span>
+          </legend>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="platform">Most Used Platform</label>
+              <div class="select-wrap">
+                <select id="platform" name="Most_Used_Platform" required>
+                  <option value="Instagram" selected>Instagram</option>
+                  <option value="TikTok">TikTok</option>
+                  <option value="YouTube">YouTube</option>
+                  <option value="Facebook">Facebook</option>
+                  <option value="WhatsApp">WhatsApp</option>
+                  <option value="Snapchat">Snapchat</option>
+                  <option value="Twitter">Twitter</option>
+                  <option value="LinkedIn">LinkedIn</option>
+                  <option value="WeChat">WeChat</option>
+                  <option value="LINE">LINE</option>
+                  <option value="KakaoTalk">KakaoTalk</option>
+                  <option value="VKontakte">VKontakte</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="purpose">Purpose of Use</label>
+              <div class="select-wrap">
+                <select id="purpose" name="Purpose_Of_Use" required>
+                  <option value="Entertainment" selected>Entertainment</option>
+                  <option value="Education">Education</option>
+                  <option value="Networking">Networking</option>
+                  <option value="News">News</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field slider-field">
+              <div class="slider-top">
+                <label for="usageHours">Avg Daily Usage <span class="unit">hrs/day</span></label>
+                <input
+                  type="number"
+                  id="usageHours"
+                  name="Avg_Daily_Usage_Hours"
+                  class="num-badge"
+                  min="0"
+                  max="24"
+                  step="0.1"
+                  value="4.2"
+                  required
+                />
+              </div>
+              <input
+                type="range"
+                id="usageHoursRange"
+                min="0"
+                max="16"
+                step="0.1"
+                value="4.2"
+                data-sync="usageHours"
+                aria-label="Average daily usage hours slider"
+              />
+              <div class="range-scale"><span>0h</span><span>8h</span><span>16h+</span></div>
+            </div>
+
+            <div class="field slider-field">
+              <div class="slider-top">
+                <label for="dailyUnlocks">Daily Phone Unlocks <span class="unit">times</span></label>
+                <input
+                  type="number"
+                  id="dailyUnlocks"
+                  name="Daily_Unlocks"
+                  class="num-badge"
+                  min="0"
+                  max="1000"
+                  step="1"
+                  value="135"
+                  required
+                />
+              </div>
+              <input
+                type="range"
+                id="dailyUnlocksRange"
+                min="0"
+                max="350"
+                step="1"
+                value="135"
+                data-sync="dailyUnlocks"
+                aria-label="Daily phone unlocks slider"
+              />
+              <div class="range-scale"><span>0</span><span>175</span><span>350+</span></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Section 3: Lifestyle & Stress -->
+        <fieldset class="form-section">
+          <legend class="section-head">
+            <span class="section-step">03</span>
+            <span>
+              <strong>Lifestyle &amp; Stress</strong>
+              <small>Sleep, study, movement &amp; perceived stress</small>
+            </span>
+          </legend>
+
+          <div class="grid-3">
+            <div class="field slider-field">
+              <div class="slider-top">
+                <label for="studyHours">Study <span class="unit">hrs</span></label>
+                <input
+                  type="number"
+                  id="studyHours"
+                  name="Study_Hours"
+                  class="num-badge"
+                  min="0"
+                  max="24"
+                  step="0.1"
+                  value="4.0"
+                  required
+                />
+              </div>
+              <input
+                type="range"
+                id="studyHoursRange"
+                min="0"
+                max="14"
+                step="0.1"
+                value="4.0"
+                data-sync="studyHours"
+                aria-label="Study hours slider"
+              />
+            </div>
+
+            <div class="field slider-field">
+              <div class="slider-top">
+                <label for="activityHours">Exercise <span class="unit">hrs</span></label>
+                <input
+                  type="number"
+                  id="activityHours"
+                  name="Physical_Activity_Hours"
+                  class="num-badge"
+                  min="0"
+                  max="24"
+                  step="0.1"
+                  value="1.5"
+                  required
+                />
+              </div>
+              <input
+                type="range"
+                id="activityHoursRange"
+                min="0"
+                max="6"
+                step="0.1"
+                value="1.5"
+                data-sync="activityHours"
+                aria-label="Physical activity hours slider"
+              />
+            </div>
+
+            <div class="field slider-field">
+              <div class="slider-top">
+                <label for="sleepHours">Sleep <span class="unit">hrs</span></label>
+                <input
+                  type="number"
+                  id="sleepHours"
+                  name="Sleep_Hours_Per_Night"
+                  class="num-badge"
+                  min="0"
+                  max="24"
+                  step="0.1"
+                  value="7.2"
+                  required
+                />
+              </div>
+              <input
+                type="range"
+                id="sleepHoursRange"
+                min="0"
+                max="12"
+                step="0.1"
+                value="7.2"
+                data-sync="sleepHours"
+                aria-label="Sleep hours slider"
+              />
+            </div>
+          </div>
+
+          <!-- Live 24-Hour Balance Bar -->
+          <div class="balance-card" aria-live="polite">
+            <div class="balance-top">
+              <span class="balance-title">24-hour routine snapshot</span>
+              <span class="balance-total" id="balanceTotal">16.9 / 24 hrs</span>
+            </div>
+            <div class="balance-track" role="img" aria-label="Stacked bar of daily hours">
+              <span class="b-seg b-sleep" id="segSleep" title="Sleep"></span>
+              <span class="b-seg b-study" id="segStudy" title="Study"></span>
+              <span class="b-seg b-activity" id="segActivity" title="Exercise"></span>
+              <span class="b-seg b-social" id="segSocial" title="Social Media"></span>
+            </div>
+            <div class="balance-legend">
+              <span><i class="b-dot b-sleep"></i>Sleep</span>
+              <span><i class="b-dot b-study"></i>Study</span>
+              <span><i class="b-dot b-activity"></i>Exercise</span>
+              <span><i class="b-dot b-social"></i>Social Media</span>
+            </div>
+            <p class="balance-note hidden" id="balanceNote">
+              Your combined hours exceed 24h — double-check if you meant a different split.
+            </p>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Perceived Stress Level</span>
+            <div class="stress-group" role="radiogroup" aria-label="Stress Level">
+              <label class="stress-option" data-level="Low">
+                <input type="radio" name="Stress_Level" value="Low" />
+                <span class="stress-dot"></span>
+                <span>Low</span>
+              </label>
+              <label class="stress-option" data-level="Medium">
+                <input type="radio" name="Stress_Level" value="Medium" checked />
+                <span class="stress-dot"></span>
+                <span>Medium</span>
+              </label>
+              <label class="stress-option" data-level="High">
+                <input type="radio" name="Stress_Level" value="High" />
+                <span class="stress-dot"></span>
+                <span>High</span>
+              </label>
+              <label class="stress-option" data-level="Very High">
+                <input type="radio" name="Stress_Level" value="Very High" />
+                <span class="stress-dot"></span>
+                <span>Very High</span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Error Banner -->
+        <div class="error-banner hidden" id="errorBanner" role="alert">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a1 1 0 00-1 1v3a1 1 0 102 0V7a1 1 0 00-1-1zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/>
+          </svg>
+          <span id="errorText">Something went wrong. Please try again.</span>
+        </div>
+
+        <!-- Submit Controls -->
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-label">Predict Mental Health Score</span>
+            <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.5 10h11m0 0-4.2-4.2M15.5 10l-4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-ghost" id="resetBtn">Reset</button>
+        </div>
+      </form>
+
+      <!-- Right: Unique Score Card Column -->
+      <aside class="result-column" aria-live="polite">
+        <div class="score-card" id="scoreCard" data-state="idle">
+          <!-- Decorative inner glow -->
+          <div class="score-card-glow" aria-hidden="true"></div>
+
+          <!-- IDLE STATE -->
+          <div class="state-view state-idle" id="idleView">
+            <div class="idle-badge">Score Preview</div>
+            <div class="idle-ring" aria-hidden="true">
+              <svg viewBox="0 0 200 200">
+                <circle class="ring-track" cx="100" cy="100" r="82" />
+                <circle class="ring-dashed" cx="100" cy="100" r="68" />
+              </svg>
+              <div class="idle-ring-center">
+                <span class="idle-q">—</span>
+                <span class="idle-sub">out of 10</span>
+              </div>
+            </div>
+            <h2>Ready when you are</h2>
+            <p>
+              Fill in your daily habits on the left and click
+              <strong>Predict Mental Health Score</strong> to reveal your personalized wellbeing card.
+            </p>
+            <div class="scale-legend">
+              <div class="scale-bar"></div>
+              <div class="scale-labels">
+                <span>Low (3.6)</span>
+                <span>Avg (6.2)</span>
+                <span>High (9.4)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOADING STATE -->
+          <div class="state-view state-loading" id="loadingView" aria-hidden="true">
+            <div class="loader-stage">
+              <span class="pulse-ring pulse-ring-1"></span>
+              <span class="pulse-ring pulse-ring-2"></span>
+              <span class="pulse-ring pulse-ring-3"></span>
+              <div class="loader-core">
+                <svg viewBox="0 0 28 28" fill="none">
+                  <path d="M5 14H9.5L12 8.5L15.8 19.5L18.4 14H23" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <h2 class="loading-title">Calculating your score…</h2>
+            <p class="loading-step" id="loadingStep">Analyzing daily screen habits</p>
+            <div class="skeleton-grid">
+              <span class="skel skel-lg"></span>
+              <span class="skel skel-sm"></span>
+              <span class="skel skel-sm"></span>
+              <span class="skel skel-md"></span>
+            </div>
+          </div>
+
+          <!-- RESULT STATE -->
+          <div class="state-view state-result" id="resultView" aria-hidden="true">
+            <div class="result-top">
+              <span class="result-eyebrow">Predicted Score</span>
+              <span class="result-badge" id="resultBadge">Balanced</span>
+            </div>
+
+            <div class="gauge-wrap">
+              <svg class="score-gauge" viewBox="0 0 220 220" aria-label="Mental health score gauge">
+                <defs>
+                  <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" id="gradStop1" stop-color="#0f766e" />
+                    <stop offset="100%" id="gradStop2" stop-color="#2dd4bf" />
+                  </linearGradient>
+                </defs>
+                <circle class="gauge-track" cx="110" cy="110" r="90" />
+                <circle class="gauge-progress" id="gaugeProgress" cx="110" cy="110" r="90" />
+              </svg>
+              <div class="gauge-center">
+                <span class="score-num" id="scoreNum">0.00</span>
+                <span class="score-denom">out of 10</span>
+              </div>
+            </div>
+
+            <div class="result-headline">
+              <h2 id="resultTitle">Balanced Wellbeing</h2>
+              <p id="resultSummary">Your daily routine keeps stress and screen habits in a healthy range.</p>
+            </div>
+
+            <!-- Percentile / Reference Marker -->
+            <div class="benchmark-wrap">
+              <div class="benchmark-head">
+                <span>Compared to dataset range</span>
+                <strong id="benchmarkLabel">Above avg (6.2)</strong>
+              </div>
+              <div class="benchmark-track">
+                <span class="benchmark-avg" title="Dataset mean: 6.23"></span>
+                <span class="benchmark-pin" id="benchmarkPin"></span>
+              </div>
+              <div class="benchmark-foot">
+                <span>3.6</span>
+                <span>6.2 avg</span>
+                <span>9.4</span>
+              </div>
+            </div>
+
+            <!-- Key Input Snapshot Tiles -->
+            <div class="metrics-grid" id="metricsGrid"></div>
+
+            <!-- Gentle Insights -->
+            <div class="insights-box">
+              <h3>Key Factors Noticed</h3>
+              <ul id="insightsList"></ul>
+            </div>
+
+            <!-- Card Actions -->
+            <div class="result-actions">
+              <button type="button" class="btn-card-secondary" id="copyBtn">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="7" y="7" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                  <path d="M5 13H4.8A1.8 1.8 0 0 1 3 11.2V4.8A1.8 1.8 0 0 1 4.8 3h6.4A1.8 1.8 0 0 1 13 4.8V5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span id="copyBtnLabel">Copy Result</span>
+              </button>
+              <button type="button" class="btn-card-ghost" id="editBtn">Adjust Inputs</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Predictions Comparison Strip -->
+        <div class="history-card hidden" id="historyCard">
+          <div class="history-head">
+            <h3>Recent Predictions</h3>
+            <button type="button" class="history-clear" id="clearHistoryBtn">Clear</button>
+          </div>
+          <ul class="history-list" id="historyList"></ul>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>MindPulse · Powered by FastAPI &amp; Random Forest · Informational estimate only, not medical advice.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
